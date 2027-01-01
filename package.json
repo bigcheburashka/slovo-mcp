@@ -1,0 +1,38 @@
+{
+  "name": "@bigcheburashka/slovo-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Read a selected Slovo transcript with local MCP tools",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "slovo-mcp": "dist/cli.js"
+  },
+  "scripts": {
+    "test": "npm run build && node --test test/*.test.mjs",
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.6.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.6.0",
+    "@types/node": "24.19.5",
+    "typescript": "5.9.3"
+  },
+  "mcpName": "io.github.bigcheburashka/slovo",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bigcheburashka/slovo-mcp.git"
+  },
+  "files": [
+    "dist",
+    "README.ru.md",
+    "SECURITY.md",
+    "PRIVACY.md"
+  ]
+}

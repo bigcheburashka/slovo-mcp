@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+git diff --cached --check
+if git diff --cached --name-only --diff-filter=ACMR -z | git check-ignore --no-index --stdin -z >/dev/null; then
+  echo 'Refusing to commit a file outside the source allowlist.' >&2
+  exit 1
+fi
+exec gitleaks git --staged --redact=100 --no-banner
