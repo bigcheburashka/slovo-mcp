@@ -4,7 +4,16 @@ import {serveStdio} from '@modelcontextprotocol/server/stdio';
 import * as z from 'zod/v4';
 import {createReader, openExport} from './transcript.js';
 
+import {browserReader} from './browser.js';
+
 async function choose(args: string[]) {
+  if (args.length === 2 && args[0] === '--browser') {
+    try {
+      const bridge=await browserReader(args[1]!);
+      process.stdin.once('end',bridge.close);
+      return bridge;
+    } catch { return null; }
+  }
   if (args.length === 1 && args[0] === '--demo') return createReader({
     schemaVersion:1, language:'en', segments:[
       {startMs:0, endMs:1750, speaker:'A', text:'When is the review?'},
