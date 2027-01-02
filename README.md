@@ -1,10 +1,18 @@
 # Slovo MCP
 
-Search a [Slovo](https://slovoai.me/) transcript for a phrase and see who said it and when. Slovo MCP reads one JSON export on your computer. You can try it with the built-in demo before sharing any text.
+**Search one [Slovo](https://slovoai.me/) transcript on your device.** Find a phrase and see who said it and when. Slovo MCP reads a local JSON export. It can run offline after installation. The demo uses invented dialogue.
+
+Use a timestamp from a search result to check a quote against the audio in Slovo. The app can save microphone recordings as WAV or MP3. For MCP, export the transcript as JSON and keep the audio on your device.
 
 Use the same `slovo` entry for Slovo and the upcoming English site `Speech2.me`. No browser extension is required for JSON files.
 
-[Русская инструкция](README.ru.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md)
+[Русская инструкция](README.ru.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [npm](https://www.npmjs.com/package/@slovoai/slovo-mcp) · [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.bigcheburashka%2Fslovo/versions/latest)
+
+## Before you connect a file
+
+The server exchanges messages with your MCP client over standard input and output. It has no listening network port or telemetry. **The client can read the full export** and may send text to a cloud model. For a fully offline workflow, use a local client and model with network access disabled.
+
+For use without internet, [build the server once](#set-up-from-source) while online and launch the local file with Node. This avoids npm registry checks at startup. Disconnect and test the demo before opening a private transcript.
 
 ## Quick start
 
@@ -52,7 +60,7 @@ In the example above, change the command to `node` and replace `"-y", "@slovoai/
 2. In your **private** client configuration replace `"--demo"` with `"--file", "/absolute/path/to/export.json"`. Only select a transcript the client is allowed to read. Keep the export and this configuration outside source control.
 3. Restart the client. Ask for a phrase with a timestamp and speaker. Stop the server to end access and remove the file argument before restarting it.
 
-**Selecting a file gives the client full access to that snapshot.** Revoking browser access or deleting the export does not erase the running process's copy. For status-only work, do not attach an export.
+Revoking browser access or deleting the export does not erase the running process's copy or any text the client already received. For status-only work, do not attach an export.
 
 ## Tools
 
