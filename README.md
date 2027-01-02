@@ -1,5 +1,7 @@
 # Slovo MCP
 
+[![Slovo MCP on Glama](https://glama.ai/mcp/servers/bigcheburashka/slovo-mcp/badges/score.svg)](https://glama.ai/mcp/servers/bigcheburashka/slovo-mcp)
+
 **Search one [Slovo](https://slovoai.me/) transcript on your device.** Find a phrase and see who said it and when. Slovo MCP reads a local JSON export. It can run offline after installation. The demo uses invented dialogue.
 
 Use a timestamp from a search result to check a quote against the audio in Slovo. The app can save microphone recordings as WAV or MP3. For MCP, export the transcript as JSON and keep the audio on your device.

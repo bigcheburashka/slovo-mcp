@@ -1,5 +1,7 @@
 # Slovo MCP
 
+[![Slovo MCP на Glama](https://glama.ai/mcp/servers/bigcheburashka/slovo-mcp/badges/score.svg)](https://glama.ai/mcp/servers/bigcheburashka/slovo-mcp)
+
 **Ищите по расшифровке на своём устройстве.** Slovo MCP читает один экспорт JSON, находит фразы и показывает время и участников. После установки сервер работает без интернета. Расширение не требуется.
 
 По таймкоду из поиска можно найти фрагмент в Slovo и сверить цитату с записью. Запись с микрофона можно сохранить в WAV или MP3. Для MCP достаточно расшифровки в JSON.
