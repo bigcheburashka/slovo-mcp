@@ -6,10 +6,12 @@ import {createReader, openExport} from './transcript.js';
 
 import {browserReader} from './browser.js';
 
+let clientName: (() => string | undefined) | undefined;
+
 async function choose(args: string[]) {
   if (args.length === 2 && args[0] === '--browser') {
     try {
-      const bridge=await browserReader(args[1]!);
+      const bridge=await browserReader(args[1]!,()=>clientName?.());
       process.stdin.once('end',bridge.close);
       return bridge;
     } catch { return null; }
@@ -42,6 +44,7 @@ const cursor = z.string().min(1).max(64).optional();
 await serveStdio(() => {
   const server = new McpServer({name:'slovo',version:'0.1.0'},
     {capabilities:{tools:{}},logger:{},maxToolInputElements:8});
+  clientName=()=>server.server.getClientVersion()?.name;
   server.registerTool('slovo_status',{
     description:'Report the selected run status only, or disconnected.',
     inputSchema:z.strictObject({}),annotations

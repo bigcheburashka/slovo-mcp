@@ -11,7 +11,7 @@ import {browserReader,frame} from '../dist/browser.js';
 test('native host verifies the calling extension before consuming a single-use pairing', {timeout:10000},async t=>{
   const dir=await mkdtemp(join(tmpdir(),'host-'));
   t.after(()=>rm(dir,{recursive:true,force:true}));
-  const reader=await browserReader(dir);
+  const reader=await browserReader(dir,()=> 'Desktop Client');
   t.after(()=>reader.close());
   const [name]=await readdir(dir);
   const id='a'.repeat(32);
@@ -40,6 +40,10 @@ test('native host verifies the calling extension before consuming a single-use p
     return value;
   }
   host.stdin.write(frame({code}));
+  assert.deepEqual(await get(),{id:0,method:'confirm',recipient:'Desktop Client'});
+  assert.deepEqual(await reader.status(),{connected:false});
+  assert.equal(await reader.page({}),null);
+  host.stdin.write(frame({id:0,data:true}));
   assert.deepEqual(await get(),{paired:true});
   const result=reader.search({query:'word'});
   const request=await get();

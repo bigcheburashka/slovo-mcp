@@ -35,7 +35,7 @@ export async function privateDirectory(dir: string) {
 
 // One random socket per stdio process. Removing the listener on first connect
 // prevents a different document or a later browser from inheriting a session.
-export async function browserReader(dir: string) {
+export async function browserReader(dir: string, clientName: () => string | undefined) {
   const root=await privateDirectory(dir);
   const path=join(root,randomBytes(8).toString('hex')+'.sock');
   if (Buffer.byteLength(path)>100) throw Error('Socket path too long');
@@ -53,6 +53,18 @@ export async function browserReader(dir: string) {
     peer=socket;
     listener.close();
     socket.on('error',close).on('close',close);
+    // The SDK reports a client-supplied label, not a verified identity.
+    // Reserve the only pending slot so no tool input crosses before approval.
+    const recipient=clientName();
+    if (!recipient || !/^[\p{L}\p{N}@][\p{L}\p{N} ._@/+-]{0,63}$/u.test(recipient)) return close();
+    const expiry=setTimeout(close,60000);
+    pending={id:0,finish(value){
+      clearTimeout(expiry);
+      pending=undefined;
+      if (value!==true) { socket.destroy(); return; }
+      socket.write(frame({paired:true}));
+    }};
+    socket.write(frame({id:0,method:'confirm',recipient}));
     let buffer:Buffer=Buffer.alloc(0);
     socket.on('data',(chunk:Buffer)=>{
       if (!pending || chunk.length+buffer.length>maxFrame+4) return close();

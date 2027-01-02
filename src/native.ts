@@ -2,7 +2,7 @@
 // the caller origin. The first browser message carries only the pairing code.
 import {connect} from 'node:net';
 import {join} from 'node:path';
-import {frame,privateDirectory} from './browser.js';
+import {privateDirectory} from './browser.js';
 import {once} from 'node:events';
 
 async function relay() {
@@ -24,7 +24,6 @@ async function relay() {
   socket.on('error',()=>socket.destroy());
   socket.on('close',()=>process.stdin.destroy());
   process.stdin.on('close',()=>socket.destroy());
-  process.stdout.write(frame({paired:true}));
   process.stdin.pipe(socket).pipe(process.stdout);
 }
 relay().catch(()=>{process.stdin.destroy();process.exitCode=1;});
