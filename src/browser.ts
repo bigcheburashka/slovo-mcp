@@ -14,7 +14,7 @@ const status = z.object({
   percent:z.int().min(0).max(100).nullable()
 });
 const page = transcript.extend({segments:transcript.shape.segments.max(50),next:z.uuid().optional()});
-const matches = transcript.extend({segments:transcript.shape.segments.max(5)});
+const matches = page.extend({segments:transcript.shape.segments.max(5)});
 const maxFrame = 128 * 1024;
 
 export function frame(value: unknown) {

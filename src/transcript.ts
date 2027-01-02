@@ -39,17 +39,20 @@ export async function openExport(path: string): Promise<Transcript> {
 }
 
 export type Page = {cursor?: string, limit?: number};
-export type Search = {query: string, limit?: number};
+export type Search = Page & {query: string};
 
 export function createReader(source: Transcript) {
   let next: {index:number, token:string} | undefined;
+  let match: {index:number, token:string, query:string} | undefined;
   function slice(start: number, limit: number, query?: string) {
     const segments: Transcript['segments'] = [];
     let bytes = 0;
     let index = start;
-    for (; index < source.segments.length && segments.length < limit; index++) {
+    for (; index < source.segments.length; index++) {
       const item = source.segments[index]!;
       if (query && !item.text.toLowerCase().includes(query)) continue;
+      // Only return a cursor if there is another matching turn.
+      if (segments.length === limit) break;
       bytes += Buffer.byteLength(JSON.stringify(item));
       if (bytes > 65536) {
         if (!segments.length) throw Error('Oversized segment');
@@ -67,8 +70,11 @@ export function createReader(source: Transcript) {
       next = index < source.segments.length ? {index,token:randomUUID()} : undefined;
       return next ? {...data,next:next.token} : data;
     },
-    search({query,limit=3}: Search) {
-      return slice(0,limit,query.toLowerCase()).data;
+    search({query,limit=3,cursor}: Search) {
+      if (cursor !== undefined && (cursor !== match?.token || query !== match.query)) return null;
+      const {index,data} = slice(cursor ? match!.index : 0,limit,query.toLowerCase());
+      match = index < source.segments.length ? {index,token:randomUUID(),query} : undefined;
+      return match ? {...data,next:match.token} : data;
     }
   };
 }

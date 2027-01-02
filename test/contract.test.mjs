@@ -18,6 +18,8 @@ test('page budget preserves omitted turns and search does not move the cursor',(
   const reader = createReader(transcript.parse({...sample,segments}));
   const first=reader.page({});
   assert.equal(first.segments.length,3);
-  assert.equal(reader.search({query:'я'}).segments.length,3);
+  const found=reader.search({query:'я',limit:5});
+  assert.equal(found.segments.length,3);
+  assert.equal(reader.search({query:'я',cursor:found.next}).segments[0].startMs,3);
   assert.equal(reader.page({cursor:first.next}).segments[0].startMs,3);
 });

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.bigcheburashka/slovo",
+  "title": "Slovo",
+  "description": "Read one local Slovo JSON export with --file or try --demo. Disconnected by default.",
+  "repository": {
+    "url": "https://github.com/bigcheburashka/slovo-mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "websiteUrl": "https://slovoai.me/",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@slovoai/slovo-mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

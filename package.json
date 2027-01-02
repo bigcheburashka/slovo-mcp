@@ -1,7 +1,9 @@
 {
-  "name": "@bigcheburashka/slovo-mcp",
+  "name": "@slovoai/slovo-mcp",
   "version": "0.1.0",
-  "private": true,
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "description": "Read a selected Slovo transcript with local MCP tools",
   "license": "MIT",

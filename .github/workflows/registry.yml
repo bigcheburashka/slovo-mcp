@@ -1,0 +1,46 @@
+name: Publish MCP Registry metadata
+on:
+  workflow_dispatch:
+    inputs:
+      integrity:
+        description: SHA-512 integrity from the verified npm archive (sha512-...)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.repository == 'bigcheburashka/slovo-mcp' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify the published package and manifest
+        env:
+          INTEGRITY: ${{ inputs.integrity }}
+        run: |
+          set -euo pipefail
+          node --test test/registry.test.mjs
+          version=$(jq -er '.version' package.json)
+          curl -fsSL --retry 3 "https://registry.npmjs.org/@slovoai%2fslovo-mcp/$version" |
+            jq -e --arg hash "$INTEGRITY" --slurpfile pkg package.json '
+              .dist.integrity == $hash and .name == $pkg[0].name and
+              .version == $pkg[0].version and .mcpName == $pkg[0].mcpName'
+      - name: Publish the manifest with GitHub OIDC
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 https://github.com/modelcontextprotocol/registry/releases/download/v1.8.69/mcp-publisher_linux_amd64.tar.gz -o publisher.tgz
+          echo 'f750aaa8036cc1073286149f22e1d45a11bbc06b6854b64486d812d24e4217be  publisher.tgz' | sha256sum -c -
+          tar -xzf publisher.tgz mcp-publisher
+          cd "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/mcp-publisher" login github-oidc
+          "$RUNNER_TEMP/mcp-publisher" validate server.json --online
+          "$RUNNER_TEMP/mcp-publisher" publish
